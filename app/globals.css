@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* 1. 把全站「所有」預設文字都強制變成思源宋體 */
+html,
+body {
+  font-family: var(--font-body), sans-serif !important;
+}
+
+/* 2. 只有加上這個 Class 的地方，才會變成明朝體 */
+.font-title {
+  font-family: var(--font-title), serif !important;
+}
+
+/* 3. 確保世界檔案的區塊也是思源宋體 */
+.font-archive {
+  font-family: var(--font-body), serif !important;
+}
+
+/* 星空呼吸閃爍動畫 */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+/* 原本的星星，把秒數拉長（12秒、16秒、20秒） */
+.stars-1 {
+  animation: twinkle 12s infinite ease-in-out;
+}
+.stars-2 {
+  width: 3px;
+  height: 3px;
+  /* 原本的座標保留 */
+  box-shadow: 
+    5vw 40vh #fff, 35vw 10vh #fff, 55vw 90vh #fff, 75vw 60vh #fff, 95vw 20vh #fff,
+    12vw 75vh #fff, 42vw 35vh #fff, 62vw 65vh #fff, 82vw 85vh #fff;
+  animation: twinkle 16s infinite ease-in-out 2s;
+}
+.stars-3 {
+  width: 1px;
+  height: 1px;
+  /* 原本的座標保留 */
+  box-shadow: 
+    8vw 25vh #fff, 28vw 85vh #fff, 48vw 45vh #fff, 68vw 15vh #fff, 88vw 55vh #fff,
+    18vw 60vh #fff, 38vw 80vh #fff, 58vw 20vh #fff, 78vw 70vh #fff;
+  animation: twinkle 20s infinite ease-in-out 1s;
+}
