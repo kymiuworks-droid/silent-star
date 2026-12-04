@@ -3,8 +3,16 @@ import { createClient } from '@supabase/supabase-js'
 export const instant = false
 
 async function getTalent(id: string) {
-  const supabase = createClient(...)
-  const { data, error } = await supabase.from('talents').select('*').eq('id', id).single()
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+  )
+  
+  const { data, error } = await supabase
+    .from('talents')
+    .select('*')
+    .eq('id', id)
+    .single()
 
   if (error || !data) return null
   return data
