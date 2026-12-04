@@ -23,11 +23,11 @@ export default function Dashboard() {
   const [talentData, setTalentData] = useState<any>(null)
   const [editName, setEditName] = useState('')
   const [editDesc, setEditDesc] = useState('')
-
-    // 新增這三個變數
+  
+  // 新增的編輯狀態
   const [editImage, setEditImage] = useState('')
   const [editRole, setEditRole] = useState('')
-  const [editRules, setEditRules] = useState('') // 用換行符號隔開規則
+  const [editRules, setEditRules] = useState('')
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -51,26 +51,18 @@ export default function Dashboard() {
       .eq('id', userId)
       .single()
     
-    // 👇 加上這兩行！把結果印在瀏覽器的 Console 裡
-    console.log("目前登入的 UID:", userId)
-    console.log("從資料庫抓到的 Profile 資料:", profileData, "錯誤訊息:", profileError)
-
     if (profileData) {
-      // ... 下面保留不變
       setProfile(profileData)
       
-      // 如果有綁定成員 ID，抓取成員資料與信件
       if (profileData.talent_id) {
         const { data: tData } = await supabase.from('talents').select('*').eq('id', profileData.talent_id).single()
-        if (tData) {
         if (tData) {
           setTalentData(tData)
           setEditName(tData.name)
           setEditDesc(tData.desc)
-          // 補上這三行
           setEditImage(tData.image || '')
           setEditRole(tData.role || '')
-          setEditRules(tData.rules ? tData.rules.join('\n') : '') // 把陣列變成多行文字
+          setEditRules(tData.rules ? tData.rules.join('\n') : '')
         }
 
         const { data: lettersData } = await supabase
@@ -115,10 +107,9 @@ export default function Dashboard() {
     const { error } = await supabase.from('talents').update({ 
       name: editName, 
       desc: editDesc,
-      // 新增這三行
       image: editImage,
       role: editRole,
-      rules: editRules.split('\n').filter(r => r.trim() !== '') // 把多行文字變回陣列
+      rules: editRules.split('\n').filter(r => r.trim() !== '')
     }).eq('id', profile.talent_id)
     
     if (error) alert('保存失敗：' + error.message)
@@ -127,7 +118,6 @@ export default function Dashboard() {
 
   if (loading) return <div className="min-h-screen bg-[#0a0e27] flex items-center justify-center text-white">載入中...</div>
 
-  // 未登入畫面
   if (!session) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0a0e27] text-white px-6">
@@ -173,19 +163,17 @@ export default function Dashboard() {
             <div className="lg:col-span-1">
               <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 sticky top-6">
                 <h2 className="text-lg font-bold mb-4 text-indigo-200">編輯角色資料</h2>
-                 <div className="space-y-4">
+                <div className="space-y-4">
                   <div>
                     <label className="block text-sm mb-1 text-slate-400">角色名稱</label>
                     <input type="text" value={editName} onChange={e => setEditName(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg" />
                   </div>
                   
-                  {/* 新增：角色定位 */}
                   <div>
                     <label className="block text-sm mb-1 text-slate-400">角色定位（例：記錄與修復者）</label>
                     <input type="text" value={editRole} onChange={e => setEditRole(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg" />
                   </div>
 
-                  {/* 新增：立繪圖片路徑 */}
                   <div>
                     <label className="block text-sm mb-1 text-slate-400">立繪圖片路徑（例：/kymiu2.png）</label>
                     <input type="text" value={editImage} onChange={e => setEditImage(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg" />
@@ -196,7 +184,6 @@ export default function Dashboard() {
                     <textarea value={editDesc} onChange={e => setEditDesc(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg h-32" />
                   </div>
 
-                  {/* 新增：觀看規則 */}
                   <div>
                     <label className="block text-sm mb-1 text-slate-400">觀看規則（一行一條）</label>
                     <textarea value={editRules} onChange={e => setEditRules(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg h-32" placeholder="未成年請勿抖內。&#10;歡迎二創。" />
