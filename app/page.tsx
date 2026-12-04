@@ -2,13 +2,25 @@ import Link from 'next/link'
 
 import { createClient } from '@supabase/supabase-js'
 
-export default async function Home() {
+import { cacheLife } from 'next/cache' // 可选，用来控制缓存时长
+
+async function getStreams() {
+  'use cache' // 👈 关键：告诉 Next.js 缓存这个查询结果
+  // cacheLife('minutes') // 可选：不写就用默认缓存时间
+  
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
   )
+  const { data, error } = await supabase
+    .from('streams')
+    .select('*')
+    .order('created_at', { ascending: false })
+  return { streams: data, error }
+}
 
-  const { data: streams, error } = await supabase
+export default async function Home() {
+  const { streams, error } = await getStreams()
     .from('streams')
     .select('*')
     .order('created_at', { ascending: false })
