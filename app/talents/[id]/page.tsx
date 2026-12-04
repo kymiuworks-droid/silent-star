@@ -14,6 +14,10 @@ async function getTalent(id: string) {
     .eq('id', id)
     .single()
 
+  // 👇 加上這兩行來除錯
+  console.log("網址傳進來的 ID:", id)
+  console.log("從資料庫抓到的資料:", data, "錯誤訊息:", error)
+
   if (error || !data) return null
   return data
 }
@@ -84,10 +88,22 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
               <p className="text-sm text-indigo-400/80 tracking-[0.3em] uppercase mb-4">{talent.role}</p>
               
               {/* 社交連結 */}
-              <div className="flex gap-4 mb-6">
-                <a href="#" className="text-sm text-slate-300 hover:text-white bg-white/10 px-4 py-2 rounded-full transition-colors border border-white/10">YouTube</a>
-                <a href="#" className="text-sm text-slate-300 hover:text-white bg-white/10 px-4 py-2 rounded-full transition-colors border border-white/10">Twitch</a>
-                <a href="#" className="text-sm text-slate-300 hover:text-white bg-white/10 px-4 py-2 rounded-full transition-colors border border-white/10">X (Twitter)</a>
+              <div className="flex flex-wrap gap-3 mb-6">
+                {talent.youtube_url && (
+                  <a href={talent.youtube_url} target="_blank" rel="noreferrer" className="text-sm text-slate-300 hover:text-white bg-white/10 hover:bg-red-500/20 px-4 py-2 rounded-full transition-colors border border-white/10 hover:border-red-500/50">YouTube</a>
+                )}
+                {talent.twitch_url && (
+                  <a href={talent.twitch_url} target="_blank" rel="noreferrer" className="text-sm text-slate-300 hover:text-white bg-white/10 hover:bg-purple-500/20 px-4 py-2 rounded-full transition-colors border border-white/10 hover:border-purple-500/50">Twitch</a>
+                )}
+                {talent.twitter_url && (
+                  <a href={talent.twitter_url} target="_blank" rel="noreferrer" className="text-sm text-slate-300 hover:text-white bg-white/10 hover:bg-slate-500/20 px-4 py-2 rounded-full transition-colors border border-white/10 hover:border-slate-400/50">X (Twitter)</a>
+                )}
+                {talent.rednote_url && (
+                  <a href={talent.rednote_url} target="_blank" rel="noreferrer" className="text-sm text-slate-300 hover:text-white bg-white/10 hover:bg-red-400/20 px-4 py-2 rounded-full transition-colors border border-white/10 hover:border-red-400/50">Rednote</a>
+                )}
+                {talent.ig_url && (
+                  <a href={talent.ig_url} target="_blank" rel="noreferrer" className="text-sm text-slate-300 hover:text-white bg-white/10 hover:bg-pink-500/20 px-4 py-2 rounded-full transition-colors border border-white/10 hover:border-pink-500/50">Instagram</a>
+                )}
               </div>
             </div>
             
