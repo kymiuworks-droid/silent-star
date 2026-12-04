@@ -38,10 +38,17 @@ export default function Dashboard() {
     return () => subscription.unsubscribe()
   }, [])
 
+  // 👇 這是抓取資料的核心函式
   const fetchProfileAndData = async (userId: string) => {
     setLoading(true)
-    const { data: profileData } = await supabase.from('profiles').select('*').eq('id', userId).single()
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single()
     
+    if (profileError) console.error("讀取 Profile 失敗:", profileError)
+
     if (profileData) {
       setProfile(profileData)
       
@@ -54,7 +61,6 @@ export default function Dashboard() {
           setEditDesc(tData.desc)
         }
 
-        // 只能抓 receiver_id 等於自己 talent_id 的信件
         const { data: lettersData } = await supabase
           .from('letters')
           .select('*')
@@ -101,6 +107,7 @@ export default function Dashboard() {
 
   if (loading) return <div className="min-h-screen bg-[#0a0e27] flex items-center justify-center text-white">載入中...</div>
 
+  // 未登入畫面
   if (!session) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0a0e27] text-white px-6">
@@ -134,7 +141,6 @@ export default function Dashboard() {
           <button onClick={handleLogout} className="text-sm bg-red-500/20 text-red-400 px-4 py-2 rounded-lg hover:bg-red-500/30 transition-colors">登出</button>
         </div>
 
-        {/* 如果沒有綁定 talent_id (例如純管理員)，顯示提示 */}
         {!profile?.talent_id ? (
           <div className="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-center">
             <h2 className="text-xl font-bold mb-4 text-slate-300">系統管理員帳號</h2>
@@ -144,7 +150,6 @@ export default function Dashboard() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             
-            {/* 左側：成員資料編輯 */}
             <div className="lg:col-span-1">
               <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 sticky top-6">
                 <h2 className="text-lg font-bold mb-4 text-indigo-200">編輯角色資料</h2>
@@ -162,7 +167,6 @@ export default function Dashboard() {
               </div>
             </div>
 
-            {/* 右側：信件區 (只有綁定角色的成員可見) */}
             <div className="lg:col-span-2">
               <h2 className="text-xl font-bold mb-6 text-indigo-200 flex items-center gap-2">
                 📬 給我的粉絲信件
