@@ -23,13 +23,11 @@ export default function Dashboard() {
   const [talentData, setTalentData] = useState<any>(null)
   const [editName, setEditName] = useState('')
   const [editDesc, setEditDesc] = useState('')
-  
-  // 新增的編輯狀態
   const [editImage, setEditImage] = useState('')
   const [editRole, setEditRole] = useState('')
   const [editRules, setEditRules] = useState('')
 
-    // 新增這些狀態
+  // 社群與時間表狀態 (請確保大小寫與下方完全一致)
   const [editSchedule, setEditSchedule] = useState('')
   const [editYoutube, setEditYoutube] = useState('')
   const [editTwitch, setEditTwitch] = useState('')
@@ -53,11 +51,7 @@ export default function Dashboard() {
 
   const fetchProfileAndData = async (userId: string) => {
     setLoading(true)
-    const { data: profileData, error: profileError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single()
+    const { data: profileData } = await supabase.from('profiles').select('*').eq('id', userId).single()
     
     if (profileData) {
       setProfile(profileData)
@@ -72,14 +66,12 @@ export default function Dashboard() {
           setEditRole(tData.role || '')
           setEditRules(tData.rules ? tData.rules.join('\n') : '')
           
-          // 👇 新增下面這些
           setEditYoutube(tData.youtube_url || '')
           setEditTwitch(tData.twitch_url || '')
           setEditBiliBili(tData.bilibili_url || '')
-          setEditX(tData.X_url || '')
+          setEditX(tData.x_url || '')
           setEditRedNote(tData.rednote_url || '')
           
-          // 把陣列格式轉成文字格式 (例如: "星期一, 休息")
           if (tData.schedule) {
             const scheduleText = tData.schedule.map((item: any) => `${item.day}, ${item.time}`).join('\n')
             setEditSchedule(scheduleText)
@@ -108,7 +100,6 @@ export default function Dashboard() {
   const handleReply = async (id: string) => {
     if (!replyText.trim()) return
     
-    // 更新資料庫
     const { error } = await supabase.from('letters').update({ 
       reply_content: replyText, 
       is_replied: true, 
@@ -116,7 +107,6 @@ export default function Dashboard() {
     }).eq('id', id)
 
     if (!error) { 
-      // 👇 這裡我們直接在前端手動更新狀態，讓畫面立刻反應
       setLetters(prevLetters => 
         prevLetters.map(letter => 
           letter.id === id 
@@ -124,7 +114,6 @@ export default function Dashboard() {
             : letter
         )
       )
-      
       setEditingId(null)
       setReplyText('')
     } else {
@@ -134,12 +123,26 @@ export default function Dashboard() {
 
   const handleUpdateTalent = async () => {
     if (!profile?.talent_id) return
+    
+    const scheduleArray = editSchedule.split('\n').filter(line => line.trim() !== '').map(line => {
+      const parts = line.split(',')
+      const day = parts[0]?.trim() || ''
+      const time = parts[1]?.trim() || '暫定'
+      return { day, time }
+    })
+
     const { error } = await supabase.from('talents').update({ 
       name: editName, 
       desc: editDesc,
       image: editImage,
       role: editRole,
-      rules: editRules.split('\n').filter(r => r.trim() !== '')
+      rules: editRules.split('\n').filter(r => r.trim() !== ''),
+      schedule: scheduleArray,
+      youtube_url: editYoutube,
+      twitch_url: editTwitch,
+      bilibili_url: editBiliBili, // 👈 確保這裡有加入
+      x_url: editX,               // 👈 確保這裡是全小寫 x_url
+      rednote_url: editRedNote
     }).eq('id', profile.talent_id)
     
     if (error) alert('保存失敗：' + error.message)
@@ -185,7 +188,6 @@ export default function Dashboard() {
           <div className="bg-slate-800 p-8 rounded-2xl border border-slate-700 text-center">
             <h2 className="text-xl font-bold mb-4 text-slate-300">系統管理員帳號</h2>
             <p className="text-slate-400 mb-6">您目前沒有綁定任何角色，因此無法查看粉絲信件或修改角色資料。</p>
-            <p className="text-sm text-slate-500">如需管理網站其他內容，請前往資料庫操作。</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -200,12 +202,12 @@ export default function Dashboard() {
                   </div>
                   
                   <div>
-                    <label className="block text-sm mb-1 text-slate-400">角色定位（例：記錄與修復者）</label>
+                    <label className="block text-sm mb-1 text-slate-400">角色定位</label>
                     <input type="text" value={editRole} onChange={e => setEditRole(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg" />
                   </div>
 
                   <div>
-                    <label className="block text-sm mb-1 text-slate-400">立繪圖片路徑（例：/kymiu2.png）</label>
+                    <label className="block text-sm mb-1 text-slate-400">立繪圖片路徑</label>
                     <input type="text" value={editImage} onChange={e => setEditImage(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg" />
                   </div>
 
@@ -214,9 +216,50 @@ export default function Dashboard() {
                     <textarea value={editDesc} onChange={e => setEditDesc(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg h-32" />
                   </div>
 
+                  {/* 時間表 */}
+                  <div>
+                    <label className="block text-sm mb-1 text-slate-400">直播時間表（格式：星期, 時間）</label>
+                    <textarea 
+                      value={editSchedule} 
+                      onChange={e => setEditSchedule(e.target.value)} 
+                      className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg h-40" 
+                      placeholder="星期一, 休息&#10;星期二, 20:00 - 22:00"
+                    />
+                  </div>
+
+                  {/* 社交連結區塊 */}
+                  <div className="border-t border-slate-700 pt-4 mt-4 space-y-3">
+                    <h3 className="text-sm font-bold text-indigo-300 mb-2">社群連結設定</h3>
+                    
+                    <div>
+                      <label className="block text-xs mb-1 text-slate-400">YouTube URL</label>
+                      <input type="url" value={editYoutube} onChange={e => setEditYoutube(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg text-sm" />
+                    </div>
+                    
+                    <div>
+                      <label className="block text-xs mb-1 text-slate-400">Twitch URL</label>
+                      <input type="url" value={editTwitch} onChange={e => setEditTwitch(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg text-sm" />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs mb-1 text-slate-400">X (Twitter) URL</label>
+                      <input type="url" value={editX} onChange={e => setEditX(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg text-sm" />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs mb-1 text-slate-400">BiliBili URL</label>
+                      <input type="url" value={editBiliBili} onChange={e => setEditBiliBili(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg text-sm" />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs mb-1 text-slate-400">RedNote URL</label>
+                      <input type="url" value={editRedNote} onChange={e => setEditRedNote(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg text-sm" />
+                    </div>
+                  </div>
+
                   <div>
                     <label className="block text-sm mb-1 text-slate-400">觀看規則（一行一條）</label>
-                    <textarea value={editRules} onChange={e => setEditRules(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg h-32" placeholder="未成年請勿抖內。&#10;歡迎二創。" />
+                    <textarea value={editRules} onChange={e => setEditRules(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg h-32" />
                   </div>
 
                   <button onClick={handleUpdateTalent} className="w-full bg-indigo-600 hover:bg-indigo-500 py-2 rounded-lg text-sm transition-colors mt-4">保存變更</button>
