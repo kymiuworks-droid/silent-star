@@ -30,7 +30,7 @@ export default function TrackLetter() {
   return (
     <div className="min-h-screen bg-[#0a0e27] text-white py-20 px-6">
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-3xl font-bold text-indigo-300 mb-8 text-center font-title">查詢星頻回信</h1>
+        <h1 className="text-5xl font-bold text-indigo-300 mb-8 text-center font-title">查詢星頻回信</h1>
         
         <form onSubmit={handleSearch} className="flex gap-4 mb-12">
           <input 

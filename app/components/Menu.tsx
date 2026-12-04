@@ -13,6 +13,7 @@ export default function Menu() {
     { name: '直播與活動 Stream', path: '/streams' },
     { name: '官方商店 Shop', path: '/shop' },
     { name: '致靜星的信 Letters', path: '/mail' },
+    { name: '查詢回信 Track', path: '/track' },
   ]
 
   return (
