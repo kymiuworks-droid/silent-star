@@ -87,6 +87,8 @@ export default function Dashboard() {
 
   const handleReply = async (id: string) => {
     if (!replyText.trim()) return
+    
+    // 更新資料庫
     const { error } = await supabase.from('letters').update({ 
       reply_content: replyText, 
       is_replied: true, 
@@ -94,9 +96,17 @@ export default function Dashboard() {
     }).eq('id', id)
 
     if (!error) { 
+      // 👇 這裡我們直接在前端手動更新狀態，讓畫面立刻反應
+      setLetters(prevLetters => 
+        prevLetters.map(letter => 
+          letter.id === id 
+            ? { ...letter, is_replied: true, reply_content: replyText } 
+            : letter
+        )
+      )
+      
       setEditingId(null)
       setReplyText('')
-      if (session) fetchProfileAndData(session.user.id)
     } else {
       alert('回信失敗：' + error.message)
     }
