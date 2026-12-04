@@ -29,6 +29,14 @@ export default function Dashboard() {
   const [editRole, setEditRole] = useState('')
   const [editRules, setEditRules] = useState('')
 
+    // 新增這些狀態
+  const [editSchedule, setEditSchedule] = useState('')
+  const [editYoutube, setEditYoutube] = useState('')
+  const [editTwitch, setEditTwitch] = useState('')
+  const [editBiliBili, setEditBiliBili] = useState('')
+  const [editX, setEditX] = useState('')
+  const [editRedNote, setEditRedNote] = useState('')
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
@@ -63,8 +71,20 @@ export default function Dashboard() {
           setEditImage(tData.image || '')
           setEditRole(tData.role || '')
           setEditRules(tData.rules ? tData.rules.join('\n') : '')
+          
+          // 👇 新增下面這些
+          setEditYoutube(tData.youtube_url || '')
+          setEditTwitch(tData.twitch_url || '')
+          setEditBiliBili(tData.bilibili_url || '')
+          setEditX(tData.X_url || '')
+          setEditRedNote(tData.rednote_url || '')
+          
+          // 把陣列格式轉成文字格式 (例如: "星期一, 休息")
+          if (tData.schedule) {
+            const scheduleText = tData.schedule.map((item: any) => `${item.day}, ${item.time}`).join('\n')
+            setEditSchedule(scheduleText)
+          }
         }
-
         const { data: lettersData } = await supabase
           .from('letters')
           .select('*')
