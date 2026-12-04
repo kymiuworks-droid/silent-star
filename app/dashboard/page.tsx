@@ -24,6 +24,11 @@ export default function Dashboard() {
   const [editName, setEditName] = useState('')
   const [editDesc, setEditDesc] = useState('')
 
+    // 新增這三個變數
+  const [editImage, setEditImage] = useState('')
+  const [editRole, setEditRole] = useState('')
+  const [editRules, setEditRules] = useState('') // 用換行符號隔開規則
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
@@ -58,9 +63,14 @@ export default function Dashboard() {
       if (profileData.talent_id) {
         const { data: tData } = await supabase.from('talents').select('*').eq('id', profileData.talent_id).single()
         if (tData) {
+        if (tData) {
           setTalentData(tData)
           setEditName(tData.name)
           setEditDesc(tData.desc)
+          // 補上這三行
+          setEditImage(tData.image || '')
+          setEditRole(tData.role || '')
+          setEditRules(tData.rules ? tData.rules.join('\n') : '') // 把陣列變成多行文字
         }
 
         const { data: lettersData } = await supabase
@@ -102,7 +112,15 @@ export default function Dashboard() {
 
   const handleUpdateTalent = async () => {
     if (!profile?.talent_id) return
-    const { error } = await supabase.from('talents').update({ name: editName, desc: editDesc }).eq('id', profile.talent_id)
+    const { error } = await supabase.from('talents').update({ 
+      name: editName, 
+      desc: editDesc,
+      // 新增這三行
+      image: editImage,
+      role: editRole,
+      rules: editRules.split('\n').filter(r => r.trim() !== '') // 把多行文字變回陣列
+    }).eq('id', profile.talent_id)
+    
     if (error) alert('保存失敗：' + error.message)
     else alert('資料已更新！')
   }
@@ -155,16 +173,36 @@ export default function Dashboard() {
             <div className="lg:col-span-1">
               <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 sticky top-6">
                 <h2 className="text-lg font-bold mb-4 text-indigo-200">編輯角色資料</h2>
-                <div className="space-y-4">
+                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm mb-1 text-slate-400">角色名稱</label>
                     <input type="text" value={editName} onChange={e => setEditName(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg" />
                   </div>
+                  
+                  {/* 新增：角色定位 */}
+                  <div>
+                    <label className="block text-sm mb-1 text-slate-400">角色定位（例：記錄與修復者）</label>
+                    <input type="text" value={editRole} onChange={e => setEditRole(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg" />
+                  </div>
+
+                  {/* 新增：立繪圖片路徑 */}
+                  <div>
+                    <label className="block text-sm mb-1 text-slate-400">立繪圖片路徑（例：/kymiu2.png）</label>
+                    <input type="text" value={editImage} onChange={e => setEditImage(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg" />
+                  </div>
+
                   <div>
                     <label className="block text-sm mb-1 text-slate-400">角色簡介</label>
-                    <textarea value={editDesc} onChange={e => setEditDesc(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg h-40" />
+                    <textarea value={editDesc} onChange={e => setEditDesc(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg h-32" />
                   </div>
-                  <button onClick={handleUpdateTalent} className="w-full bg-indigo-600 hover:bg-indigo-500 py-2 rounded-lg text-sm transition-colors">保存變更</button>
+
+                  {/* 新增：觀看規則 */}
+                  <div>
+                    <label className="block text-sm mb-1 text-slate-400">觀看規則（一行一條）</label>
+                    <textarea value={editRules} onChange={e => setEditRules(e.target.value)} className="w-full bg-slate-900 border border-slate-700 p-2 rounded-lg h-32" placeholder="未成年請勿抖內。&#10;歡迎二創。" />
+                  </div>
+
+                  <button onClick={handleUpdateTalent} className="w-full bg-indigo-600 hover:bg-indigo-500 py-2 rounded-lg text-sm transition-colors mt-4">保存變更</button>
                 </div>
               </div>
             </div>
