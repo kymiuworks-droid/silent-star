@@ -2,18 +2,9 @@ import { createClient } from '@supabase/supabase-js'
 
 export const instant = false
 
-// 1. 建立 Supabase 連線並抓取資料的函式
 async function getTalent(id: string) {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-  )
-  
-  const { data, error } = await supabase
-    .from('talents')
-    .select('*')
-    .eq('id', id)
-    .single()
+  const supabase = createClient(...)
+  const { data, error } = await supabase.from('talents').select('*').eq('id', id).single()
 
   if (error || !data) return null
   return data
