@@ -1,9 +1,8 @@
-import Link from 'next/link'
+export const instant = false
 
 export default async function TalentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
-  // 這裡定義了每個成員的專屬資料
   const talentData: Record<string, { 
     name: string; 
     role: string; 
@@ -17,7 +16,7 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
     '1': { 
       name: '蘄暮 KyMiu', 
       role: '記錄與修復者', 
-      desc: '「蘄暮」之名，象徵著黃昏中肆意生存的小草。\n\n擁有極高天賦，擅長透過特製機械重新拼合受損的星頻。\n因為不擅長應對社交與勢力糾葛，選擇在裂隙帶邊緣建立了一座小型牧場過生活。\n\n最初是因為牧場裡的生物需要能量，在某次誤打誤撞成功修復星頻後，便展現出驚人的上手速度。\n但修復失敗會劇烈影響個人狀態，這時牧場裡的生物會圍繞著她，成為她最溫柔的庇護所。\n\n目前在地球正在努力適應生活中，對某些事物會有極強的好奇心。', 
+      desc: '「蘄暮」之名，象徵著黃昏中肆意生存的小草。\n\n擁有極高天賦，擅長透過特製機械...',
       image: '/kymiu2.png',
       color: 'rgba(167, 139, 250, 0.4)',
       schedule: [
@@ -47,7 +46,7 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
     '2': { 
       name: '黎燈 Reitō', 
       role: '追踪與修復者', 
-      desc: '「黎燈」之名，象徵著懸滯紀元中尚未熄滅的微光。\n\n致力於尋找並修復衰弱星頻，比起終結懸滯現象的理想，更在意眼前那些仍有一線生機、仍能被挽救的事物。\n即使無法阻止世界走向靜默，也不意味將會任由一切消逝。這是在漫長時光中，始終堅持的信仰。', 
+      desc: '「黎燈」之名，象徵著懸滯紀元中尚未熄滅的微光。\n\n致力於尋找並修復衰弱星頻...',
       image: '/reitoo.webp',
       color: 'rgba(251, 146, 60, 0.4)',
       schedule: [
@@ -130,10 +129,8 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
               {/* 社交連結 */}
               <div className="flex gap-4 mb-6">
                 <a href="#" className="text-sm text-slate-300 hover:text-white bg-white/10 px-4 py-2 rounded-full transition-colors border border-white/10">YouTube</a>
-                <a href="#" className="text-sm text-slate-300 hover:text-white bg-white/10 px-4 py-2 rounded-full transition-colors border border-white/10">Bilibili</a>
                 <a href="#" className="text-sm text-slate-300 hover:text-white bg-white/10 px-4 py-2 rounded-full transition-colors border border-white/10">Twitch</a>
-                <a href="#" className="text-sm text-slate-300 hover:text-white bg-white/10 px-4 py-2 rounded-full transition-colors border border-white/10">RedNote</a>
-                <a href="#" className="text-sm text-slate-300 hover:text-white bg-white/10 px-4 py-2 rounded-full transition-colors border border-white/10">X</a>
+                <a href="#" className="text-sm text-slate-300 hover:text-white bg-white/10 px-4 py-2 rounded-full transition-colors border border-white/10">X (Twitter)</a>
               </div>
             </div>
             
@@ -151,9 +148,8 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
             
             {/* 直播時間表 */}
             <div className="bg-white/5 border border-indigo-300/20 rounded-2xl p-8 backdrop-blur-sm shadow-xl">
-              <h2 className="text-xl font-bold text-indigo-200 mb-6 border-l-4 border-indigo-400 pl-3">直播時間表</h2>
+              <h2 className="text-xl font-bold text-indigo-200 mb-6 border-l-4 border-indigo-400 pl-3">直播时间表</h2>
               <div className="space-y-4">
-                {/* 動態讀取成員的時間表 */}
                 {talent.schedule.map((item, index) => (
                   <div key={index} className="flex justify-between items-center border-b border-white/10 pb-2 last:border-0 last:pb-0">
                     <span className="text-slate-300">{item.day}</span>
@@ -167,7 +163,7 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
 
             {/* 觀看規則 */}
             <div className="bg-white/5 border border-indigo-300/20 rounded-2xl p-8 backdrop-blur-sm shadow-xl flex-grow">
-              <h2 className="text-xl font-bold text-indigo-200 mb-4 border-l-4 border-indigo-400 pl-3">觀看規則</h2>
+              <h2 className="text-xl font-bold text-indigo-200 mb-4 border-l-4 border-indigo-400 pl-3">观看规则</h2>
               <ul className="text-slate-300 text-sm space-y-2 list-disc list-inside marker:text-indigo-400">
                 {talent.rules.map((rule, index) => (
                   <li key={index}>{rule}</li>
