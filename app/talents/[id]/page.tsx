@@ -1,90 +1,48 @@
+import { createClient } from '@supabase/supabase-js'
+
 export const instant = false
+
+// 1. 建立 Supabase 連線並抓取資料的函式
+async function getTalent(id: string) {
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+  )
+  
+  const { data, error } = await supabase
+    .from('talents')
+    .select('*')
+    .eq('id', id)
+    .single()
+
+  if (error || !data) return null
+  return data
+}
 
 export default async function TalentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  
+  // 2. 呼叫函式，從資料庫拿資料
+  const talent = await getTalent(id)
 
-  const talentData: Record<string, { 
-    name: string; 
-    role: string; 
-    desc: string; 
-    image: string; 
-    color: string;
-    schedule: { day: string; time: string }[];
-    rules: string[];
-    tags: { title: string; items: string[] }[];
-  }> = {
-    '1': { 
-      name: '蘄暮 KyMiu', 
-      role: '記錄與修復者', 
-      desc: '「蘄暮」之名，象徵著黃昏中肆意生存的小草。\n\n擁有極高天賦，擅長透過特製機械...',
-      image: '/kymiu2.png',
-      color: 'rgba(167, 139, 250, 0.4)',
-      schedule: [
-        { day: '星期一', time: '暫定' },
-        { day: '星期二', time: '暫定' },
-        { day: '星期三', time: '暫定' },
-        { day: '星期四', time: '暫定' },
-        { day: '星期五', time: '暫定' },
-        { day: '星期六', time: '暫定' },
-        { day: '星期日', time: '暫定' },
-      ],
-      rules: [
-        '未成年請勿抖內。',
-        '本人不會夢向營業和CP言論',
-        '非常歡迎二創，請勿AI訓練和洗稿。',
-        '請勿提及任何對立的引戰內容。',
-        '請不要在其他人的直播間提到我',
-      ],
-      tags: [
-        { title: '綜合討論', items: ['#蘄暮KyMiu'] },
-        { title: '直播相關', items: ['#暮名蘄妙'] },
-        { title: '視頻切片', items: ['#蘄思暮想'] },
-        { title: '單人Fanart', items: ['#蘄蹟展覽'] },
-        { title: '多人Fanart', items: ['#靜星檔案'] }
-      ]
-    },
-    '2': { 
-      name: '黎燈 Reitō', 
-      role: '追踪與修復者', 
-      desc: '「黎燈」之名，象徵著懸滯紀元中尚未熄滅的微光。\n\n致力於尋找並修復衰弱星頻...',
-      image: '/reitoo.webp',
-      color: 'rgba(251, 146, 60, 0.4)',
-      schedule: [
-        { day: '星期一', time: '暫定' },
-        { day: '星期二', time: '暫定' },
-        { day: '星期三', time: '暫定' },
-        { day: '星期四', time: '暫定' },
-        { day: '星期五', time: '暫定' },
-        { day: '星期六', time: '暫定' },
-        { day: '星期日', time: '暫定' },
-      ],
-      rules: [
-        '未成年請勿抖內。',
-        '本人不會夢向營業和CP言論',
-        '非常歡迎二創，請勿AI訓練和洗稿。',
-        '請勿提及任何對立的引戰內容。',
-        '請不要在其他人的直播間提到我',
-      ],
-      tags: [
-        { title: '綜合討論', items: ['#暫定'] },
-        { title: '直播相關', items: ['#黎燈巡行中'] },
-        { title: '視頻切片', items: ['#暫定'] },
-        { title: '單人Fanart', items: ['#黎燈顯影'] },
-        { title: '多人Fanart', items: ['#靜星檔案'] }
-      ]
-    },
+  // 如果找不到該成員（例如網址亂打），顯示錯誤畫面
+  if (!talent) {
+    return (
+      <main className="relative overflow-hidden min-h-screen bg-[#0a0e27] flex items-center justify-center text-white">
+        <div className="text-center">
+          <h1 className="text-4xl font-bold text-indigo-300 mb-4">404</h1>
+          <p className="text-slate-400">找不到該成員的檔案，或許他迷失在了裂隙帶中...</p>
+        </div>
+      </main>
+    )
   }
 
-  const talent = talentData[id] || { 
-    name: '未知成员', 
-    role: '未知', 
-    desc: '这个成员似乎迷失在了裂隙带中，没有留下任何资料...', 
-    image: '',
-    color: 'rgba(255, 255, 255, 0.1)',
-    schedule: [],
-    rules: [],
-    tags: []
-  }
+  // 3. 處理 Supabase 抓下來的 JSON 陣列資料
+  const schedule = talent.schedule || []
+  const rules = talent.rules || []
+  const tags = talent.tags || []
+  const color = talent.color || 'rgba(255, 255, 255, 0.1)'
+  const image = talent.image || ''
 
   return (
     <main className="relative overflow-hidden min-h-screen bg-gradient-to-b from-[#0a0e27] via-[#1a1a3e] to-[#2a1a4a] text-white">
@@ -105,12 +63,12 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
               
               <div 
                 className="absolute inset-0 m-auto w-3/4 h-3/4 rounded-full blur-[80px] opacity-50"
-                style={{ backgroundColor: talent.color }}
+                style={{ backgroundColor: color }}
               />
 
-              {talent.image ? (
+              {image ? (
                 <img 
-                  src={talent.image} 
+                  src={image} 
                   alt={talent.name} 
                   className="relative z-10 w-full h-full object-contain object-bottom origin-bottom drop-shadow-[0_10px_30px_rgba(0,0,0,0.5)]" 
                 />
@@ -134,6 +92,7 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
               </div>
             </div>
             
+            {/* 介紹文字 (注意這裡讀取的是 talent.desc) */}
             <div className="text-slate-300 leading-loose text-base whitespace-pre-wrap border-t border-white/10 pt-6">
               {talent.desc}
             </div>
@@ -150,7 +109,7 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
             <div className="bg-white/5 border border-indigo-300/20 rounded-2xl p-8 backdrop-blur-sm shadow-xl">
               <h2 className="text-xl font-bold text-indigo-200 mb-6 border-l-4 border-indigo-400 pl-3">直播时间表</h2>
               <div className="space-y-4">
-                {talent.schedule.map((item, index) => (
+                {schedule.map((item: any, index: number) => (
                   <div key={index} className="flex justify-between items-center border-b border-white/10 pb-2 last:border-0 last:pb-0">
                     <span className="text-slate-300">{item.day}</span>
                     <span className={item.time === '休息' ? 'text-slate-500' : 'text-indigo-300'}>
@@ -165,7 +124,7 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
             <div className="bg-white/5 border border-indigo-300/20 rounded-2xl p-8 backdrop-blur-sm shadow-xl flex-grow">
               <h2 className="text-xl font-bold text-indigo-200 mb-4 border-l-4 border-indigo-400 pl-3">观看规则</h2>
               <ul className="text-slate-300 text-sm space-y-2 list-disc list-inside marker:text-indigo-400">
-                {talent.rules.map((rule, index) => (
+                {rules.map((rule: string, index: number) => (
                   <li key={index}>{rule}</li>
                 ))}
               </ul>
@@ -189,11 +148,11 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
               <h2 className="text-xl font-bold text-indigo-200 mb-6 border-l-4 border-indigo-400 pl-3">官方搜尋標籤</h2>
               
               <div className="space-y-6">
-                {talent.tags.map((tagGroup, index) => (
+                {tags.map((tagGroup: any, index: number) => (
                   <div key={index}>
                     <span className="text-sm text-slate-400 block mb-2">{tagGroup.title}</span>
                     <div className="flex flex-wrap gap-2">
-                      {tagGroup.items.map((tag, i) => (
+                      {tagGroup.items.map((tag: string, i: number) => (
                         <span key={i} className="text-sm text-slate-200 bg-slate-700/50 px-3 py-1 rounded-md border border-slate-600">
                           {tag}
                         </span>
