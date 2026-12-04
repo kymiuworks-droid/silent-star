@@ -138,9 +138,10 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
             {/* 觀看規則 */}
             <div className="bg-white/5 border border-indigo-300/20 rounded-2xl p-8 backdrop-blur-sm shadow-xl flex-grow">
               <h2 className="text-xl font-bold text-indigo-200 mb-4 border-l-4 border-indigo-400 pl-3">观看规则</h2>
-              <ul className="text-slate-300 text-sm space-y-2 list-disc list-inside marker:text-indigo-400">
+              {/* 改大之後 */}
+              <ul className="text-slate-300 text-lg space-y-3 list-disc list-inside marker:text-indigo-400">
                 {rules.map((rule: string, index: number) => (
-                  <li key={index}>{rule}</li>
+                  <li key={index} className="leading-relaxed">{rule}</li> 
                 ))}
               </ul>
             </div>
