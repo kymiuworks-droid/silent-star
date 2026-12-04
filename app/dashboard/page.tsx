@@ -38,7 +38,6 @@ export default function Dashboard() {
     return () => subscription.unsubscribe()
   }, [])
 
-  // 👇 這是抓取資料的核心函式
   const fetchProfileAndData = async (userId: string) => {
     setLoading(true)
     const { data: profileData, error: profileError } = await supabase
@@ -47,9 +46,12 @@ export default function Dashboard() {
       .eq('id', userId)
       .single()
     
-    if (profileError) console.error("讀取 Profile 失敗:", profileError)
+    // 👇 加上這兩行！把結果印在瀏覽器的 Console 裡
+    console.log("目前登入的 UID:", userId)
+    console.log("從資料庫抓到的 Profile 資料:", profileData, "錯誤訊息:", profileError)
 
     if (profileData) {
+      // ... 下面保留不變
       setProfile(profileData)
       
       // 如果有綁定成員 ID，抓取成員資料與信件
