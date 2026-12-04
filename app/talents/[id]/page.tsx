@@ -95,13 +95,13 @@ export default async function TalentPage({ params }: { params: Promise<{ id: str
                 {talent.twitch_url && (
                   <a href={talent.twitch_url} target="_blank" rel="noreferrer" className="text-sm text-slate-300 hover:text-white bg-white/10 hover:bg-purple-500/20 px-4 py-2 rounded-full transition-colors border border-white/10 hover:border-purple-500/50">Twitch</a>
                 )}
-                {talent.twitter_url && (
+                {talent.x_url && (
                   <a href={talent.twitter_url} target="_blank" rel="noreferrer" className="text-sm text-slate-300 hover:text-white bg-white/10 hover:bg-slate-500/20 px-4 py-2 rounded-full transition-colors border border-white/10 hover:border-slate-400/50">X (Twitter)</a>
                 )}
                 {talent.rednote_url && (
                   <a href={talent.rednote_url} target="_blank" rel="noreferrer" className="text-sm text-slate-300 hover:text-white bg-white/10 hover:bg-red-400/20 px-4 py-2 rounded-full transition-colors border border-white/10 hover:border-red-400/50">Rednote</a>
                 )}
-                {talent.ig_url && (
+                {talent.bilibili_url && (
                   <a href={talent.ig_url} target="_blank" rel="noreferrer" className="text-sm text-slate-300 hover:text-white bg-white/10 hover:bg-pink-500/20 px-4 py-2 rounded-full transition-colors border border-white/10 hover:border-pink-500/50">Instagram</a>
                 )}
               </div>
